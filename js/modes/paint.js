@@ -52,7 +52,7 @@ export function buildPaintBoard() {
   redrawPaintCanvas();
 
   const padLeft = 12;
-  const padTop = 12;
+  const padTop = 56;
   const padBottom = 16;
   const padRight = 34;
   const availableW = fieldW - padLeft - padRight;

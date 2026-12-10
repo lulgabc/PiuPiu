@@ -3,9 +3,9 @@ const fs = require("node:fs");
 const path = require("node:path");
 
 const root = path.join(__dirname, "..");
-const { readModularGameSource } = require("./lib-source.cjs");
+const { readModularGameSource, readAllCssSource } = require("./lib-source.cjs");
 const game = readModularGameSource();
-const css = fs.readFileSync(path.join(root, "css/style.css"), "utf8");
+const css = readAllCssSource();
 const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
 const i18n = fs.readFileSync(path.join(root, "js/i18n.js"), "utf8");
 
@@ -58,7 +58,7 @@ assert.match(game, /word\.golden = false/);
 assert.match(game, /const points = Math\.round\(basePoints \* multiplier\) \+ \(golden \? 25 : 0\)/);
 assert.match(game, /playGolden\(\)/);
 assert.match(game, /callHook\("showPraise", "easter\.golden"\)/);
-assert.match(css, /\.word\.golden:not\(\.settled\):not\(\.miss\)/);
+assert.match(css, /\.word\.golden\s*\{/);
 assert.match(css, /\.golden-badge \{/);
 assert.match(css, /@keyframes goldenTwinkle/);
 

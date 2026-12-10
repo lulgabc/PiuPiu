@@ -3,11 +3,11 @@ const fs = require("node:fs");
 const path = require("node:path");
 
 const root = path.join(__dirname, "..");
-const { readModularGameSource } = require("./lib-source.cjs");
+const { readModularGameSource, readAllCssSource } = require("./lib-source.cjs");
 const game = readModularGameSource();
 const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
 const sw = fs.readFileSync(path.join(root, "sw.js"), "utf8");
-const css = fs.readFileSync(path.join(root, "css/style.css"), "utf8");
+const css = readAllCssSource();
 const matter = fs.readFileSync(path.join(root, "js/vendor/matter.min.js"), "utf8");
 
 assert.ok(matter.includes("matter-js 0.20.0"), "Matter.js should be vendored for offline use");

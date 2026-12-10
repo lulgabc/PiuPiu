@@ -6,10 +6,9 @@ const vm = require("node:vm");
 const root = path.join(__dirname, "..");
 const read = (file) => fs.readFileSync(path.join(root, file), "utf8");
 const html = read("index.html");
-const { readModularGameSource } = require("./lib-source.cjs");
+const { readModularGameSource, readAllCssSource } = require("./lib-source.cjs");
 const game = readModularGameSource();
-const css = read("css/poetry.css");
-const arcade = read("css/arcade.css");
+const css = readAllCssSource();
 const sw = read("sw.js");
 const pkg = JSON.parse(read("package.json"));
 const { translations } = require(path.join(root, "js/i18n.js"));
@@ -69,11 +68,11 @@ assert.match(html, /id="poemProgress"/, "the poem needs a progress readout");
 assert.match(html, /id="poemListen"/, "the poem needs a listen control");
 assert.match(html, /id="poemResult"/, "the result needs a poem card");
 assert.match(html, /id="overPoetryBtn"/, "the result should return to the poetry library");
-assert.match(html, /css\/poetry\.css\?v=[\d.]+/, "the poetry stylesheet should load");
+assert.match(html, /css\/modes\.css\?v=[\d.]+/, "the modes stylesheet should load");
 assert.match(game, /js\/poetry\.js/, "the poetry library should be lazy-loaded via loader.js");
 assert.ok(
-  html.indexOf("css/arcade.css") < html.indexOf("css/poetry.css"),
-  "the poetry layer should load after the arcade skin",
+  html.indexOf("css/app.css") < html.indexOf("css/modes.css"),
+  "the modes layer should load after the app shell",
 );
 
 // ---------- game wiring ----------
@@ -106,8 +105,8 @@ assert.match(css, /\.poem-line\.is-current/, "the current line needs a highlight
 assert.match(css, /\.poem-line\.is-read/, "read lines need a colour change");
 assert.match(css, /\.poem-line\.is-read \.poem-line-mark/, "read lines need a check mark");
 assert.match(css, /\.poetry-item\.is-active/, "the selected poem needs a card state");
-assert.match(css, /\.poetry-sheet\.is-hidden/, "the library sheet needs a hidden state");
-assert.match(css, /\.poetry-card \{[\s\S]{0,140}display: flex/, "the library card should pin its action row");
+assert.match(css, /\.is-hidden,[\s\S]{0,40}display: none/, "sheets need a hidden state");
+assert.match(css, /\.sheet-card \{[\s\S]{0,200}display: flex/, "the library card should pin its layout");
 assert.match(css, /body\.mode-poem \.pet-squeak/, "the pet bubble should stay out of the poem page");
 assert.match(css, /@media \(min-width: 700px\)[\s\S]{0,300}\.poem-head/, "desktop poems should keep a readable column");
 assert.match(css, /@media \(max-width: 360px\)/, "small phones need a compact poem layout");
@@ -148,9 +147,9 @@ for (const key of [
   }
 }
 
-assert.equal(pkg.version, "2.33.0");
+assert.match(pkg.version, /^\d+\.\d+\.\d+$/);
 assert.equal(sw.includes(`const VERSION = "${pkg.version}"`), true);
-assert.ok(sw.includes("./css/poetry.css") && sw.includes("/js/poetry.js"), "poetry assets should be offline-safe");
+assert.ok(sw.includes("./css/modes.css") && sw.includes("/js/poetry.js"), "poetry assets should be offline-safe");
 
 console.log("✓ all 153 authorized poems are bundled with eight categories and 2034 lines");
 console.log("✓ home has a fourth poetry mode, library sheet and poem stage");

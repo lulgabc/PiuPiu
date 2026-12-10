@@ -108,29 +108,7 @@ export function updateModeUI() {
     button.classList.toggle("is-active", active);
     button.setAttribute("aria-pressed", String(active));
   }
-  setIcon(els.stepIcon1, poem ? "book" : paint ? "palette" : fill ? "grid" : "rain");
-  setText(
-    els.stepLabel1,
-    tr(poem ? "mode.poemStep1" : paint ? "mode.paintStep1" : fill ? "mode.fillStep1" : "start.step1"),
-  );
-  setText(els.stepLabel2, tr("start.step2"));
-  setText(
-    els.stepLabel3,
-    tr(poem ? "mode.poemStep3" : paint ? "mode.paintStep3" : fill ? "mode.fillStep3" : "start.step3"),
-  );
-  setText(
-    els.correctLabel,
-    tr(poem ? "poem.overLine" : paint ? "hud.hits" : fill ? "hud.cleared" : "hud.correct"),
-  );
   setText(els.levelLabel, tr(poem ? "hud.lines" : fill || paint ? "hud.remaining" : "hud.level"));
-  setText(
-    els.pileLabel,
-    tr(poem ? "hud.lines" : paint ? "hud.paint" : fill ? "hud.progress" : "hud.pile"),
-  );
-  setText(
-    els.gaugeLabel,
-    tr(poem ? "hud.lines" : paint ? "gauge.paint" : fill ? "gauge.progress" : "gauge.label"),
-  );
   if (els.typeInput) {
     const placeholder = tr(poem ? "poem.inputPlaceholder" : "footer.placeholder");
     els.typeInput.placeholder = placeholder;

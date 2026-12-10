@@ -1,7 +1,7 @@
 /* PiuPiu service worker: 3-bucket cache (shell / static / data) + offline navigation fallback. */
 "use strict";
 
-const VERSION = "2.33.0";
+const VERSION = "3.0.0";
 const SHELL_CACHE = `piupiu-shell-v${VERSION}`;
 const STATIC_CACHE = "piupiu-static-v1";
 const DATA_CACHE = "piupiu-data-v1";
@@ -19,21 +19,21 @@ const SHELL_PRECACHE = [
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./icons/maskable-512.png",
-  "./css/style.css?v=2.33.0",
-  "./css/arcade.css?v=2.33.0",
-  "./css/poetry.css?v=2.33.0",
-  "./css/theme-a11y.css?v=2.33.0",
-  "./js/i18n.js?v=2.33.0",
+  "./css/tokens.css?v=3.0.0",
+  "./css/app.css?v=3.0.0",
+  "./css/modes.css?v=3.0.0",
+  "./css/sheets.css?v=3.0.0",
+  "./js/i18n.js?v=3.0.0",
   "./js/words.js",
   "./js/lexicon.js",
   "./js/phrases.js?v=2.2.0",
   "./js/numbers.js",
-  "./js/custom-packs.js?v=2.33.0",
+  "./js/custom-packs.js?v=3.0.0",
   "./js/pets.js",
   "./js/profiles.js",
   "./js/emojis.js",
-  "./js/pwa.js?v=2.33.0",
-  "./js/main.js?v=2.33.0",
+  "./js/pwa.js?v=3.0.0",
+  "./js/main.js?v=3.0.0",
   "./js/core/events.js",
   "./js/core/loader.js",
   "./js/core/state.js",

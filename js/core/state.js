@@ -59,10 +59,10 @@ export const SPEED_LEVELS = { normal: 1, fast: 1.6, turbo: 2.3 };
 export const SPEED_ORDER = ["normal", "fast", "turbo"];
 export const THEMES = ["candy", "bubblegum", "cream", "daylight"];
 export const THEME_COLORS = {
-  candy: "#0a1024",
-  bubblegum: "#120a24",
-  cream: "#14140d",
-  daylight: "#f7f4ec",
+  candy: "#0d1526",
+  bubblegum: "#1a0f28",
+  cream: "#1b150f",
+  daylight: "#f6f4ee",
 };
 export const GAME_MODES = ["rain", "fill", "paint", "poem"];
 export const POETRY_MAX_BYTES = 4 * 1024 * 1024;

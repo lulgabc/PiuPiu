@@ -1,0 +1,264 @@
+@layer reset, tokens, base, layout, components, modes, sheets, utilities;
+
+@layer reset {
+  html {
+    box-sizing: border-box;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: inherit;
+  }
+
+  body,
+  h1,
+  h2,
+  h3,
+  p,
+  ol,
+  ul,
+  figure {
+    margin: 0;
+  }
+
+  ol,
+  ul {
+    padding: 0;
+    list-style: none;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+    color: inherit;
+    letter-spacing: inherit;
+  }
+
+  button {
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  img,
+  svg,
+  canvas {
+    display: block;
+    max-inline-size: 100%;
+  }
+}
+
+@layer tokens {
+  :root {
+    --font-ui:
+      system-ui, -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Segoe UI",
+      sans-serif;
+    --font-display:
+      ui-rounded, "SF Pro Rounded", "Hiragino Maru Gothic ProN", "PingFang SC", "Segoe UI",
+      system-ui, sans-serif;
+
+    /* Strict 3-step body scale + hero scale */
+    --text-sm: 0.875rem;
+    --text-body: 1rem;
+    --text-heading: 1.375rem;
+    --text-hero: clamp(1.85rem, 1.3rem + 2.4vw, 3rem);
+
+    --radius-sm: 10px;
+    --radius-md: 16px;
+    --radius-lg: 22px;
+    --radius-xl: 28px;
+    --radius-pill: 999px;
+
+    --space-1: 0.25rem;
+    --space-2: 0.5rem;
+    --space-3: 0.75rem;
+    --space-4: 1rem;
+    --space-5: 1.25rem;
+    --space-6: 1.5rem;
+
+    --target-size: 44px;
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-spring: cubic-bezier(0.34, 1.45, 0.64, 1);
+
+    /* Mode accents */
+    --mode-rain: #38bdf8;
+    --mode-fill: #34d399;
+    --mode-paint: #fb7185;
+    --mode-poem: #fbbf24;
+
+    /* Default candy tokens (Ocean Slate + Mint) */
+    --bg-canvas: #0d1526;
+    --bg-surface: #131f35;
+    --bg-card: #1b2a44;
+    --bg-card-hover: #223454;
+    --bg-stage: #0e182b;
+    --bg-input: #142138;
+    --ink-primary: #f4f7fb;
+    --ink-secondary: #a4b7d2;
+    --border-subtle: rgba(164, 192, 232, 0.2);
+    --border-strong: rgba(45, 212, 191, 0.48);
+    --accent: #2dd4bf;
+    --accent-strong: #14b8a6;
+    --accent-soft: rgba(45, 212, 191, 0.16);
+    --accent-ink: #04251c;
+    --accent-lip: #0f766e;
+    --card-lip: #09101d;
+    --gold: #fbbf24;
+    --gold-ink: #2b1802;
+    --danger: #fb7185;
+    --danger-soft: rgba(251, 113, 133, 0.18);
+    --backdrop: rgba(6, 10, 20, 0.74);
+    --shadow-sm: 0 2px 8px rgba(4, 8, 18, 0.28);
+    --shadow-md: 0 10px 28px rgba(4, 8, 18, 0.36);
+    --shadow-lg: 0 22px 54px rgba(4, 8, 18, 0.5);
+
+    /* Bridges for Pet Canvas & shared hooks */
+    --theme-page: var(--bg-canvas);
+    --theme-card: var(--bg-card);
+    --theme-field: var(--bg-stage);
+    --theme-cta: var(--accent);
+    --theme-border: var(--border-subtle);
+    --theme-active: var(--accent);
+    --theme-card-ink: var(--ink-primary);
+    --theme-overlay: var(--backdrop);
+  }
+
+  html[data-theme="candy"] {
+    color-scheme: dark;
+    --bg-canvas: #0d1526;
+    --bg-surface: #131f35;
+    --bg-card: #1b2a44;
+    --bg-card-hover: #223454;
+    --bg-stage: #0e182b;
+    --bg-input: #142138;
+    --ink-primary: #f4f7fb;
+    --ink-secondary: #a4b7d2;
+    --border-subtle: rgba(164, 192, 232, 0.22);
+    --border-strong: rgba(45, 212, 191, 0.52);
+    --accent: #2dd4bf;
+    --accent-strong: #14b8a6;
+    --accent-soft: rgba(45, 212, 191, 0.16);
+    --accent-ink: #04251c;
+    --accent-lip: #0f766e;
+    --card-lip: #09101d;
+    --gold: #fbbf24;
+    --gold-ink: #2b1802;
+    --danger: #fb7185;
+    --danger-soft: rgba(251, 113, 133, 0.18);
+    --backdrop: rgba(6, 10, 20, 0.74);
+  }
+
+  html[data-theme="bubblegum"] {
+    color-scheme: dark;
+    --bg-canvas: #1a0f28;
+    --bg-surface: #241638;
+    --bg-card: #2f1e47;
+    --bg-card-hover: #3a2657;
+    --bg-stage: #1d112e;
+    --bg-input: #26183b;
+    --ink-primary: #faf5ff;
+    --ink-secondary: #d4bfe8;
+    --border-subtle: rgba(232, 190, 255, 0.22);
+    --border-strong: rgba(251, 113, 133, 0.56);
+    --accent: #fb7185;
+    --accent-strong: #f43f5e;
+    --accent-soft: rgba(251, 113, 133, 0.18);
+    --accent-ink: #2d0610;
+    --accent-lip: #be123c;
+    --card-lip: #12091d;
+    --gold: #fde047;
+    --gold-ink: #2b1a02;
+    --danger: #fda4af;
+    --danger-soft: rgba(253, 164, 175, 0.2);
+    --backdrop: rgba(14, 6, 24, 0.76);
+  }
+
+  html[data-theme="cream"] {
+    color-scheme: dark;
+    --bg-canvas: #1b150f;
+    --bg-surface: #261e15;
+    --bg-card: #32281d;
+    --bg-card-hover: #3e3225;
+    --bg-stage: #1f1811;
+    --bg-input: #292017;
+    --ink-primary: #fdf8f0;
+    --ink-secondary: #d8c6ae;
+    --border-subtle: rgba(245, 206, 152, 0.22);
+    --border-strong: rgba(245, 158, 11, 0.56);
+    --accent: #f59e0b;
+    --accent-strong: #d97706;
+    --accent-soft: rgba(245, 158, 11, 0.18);
+    --accent-ink: #291502;
+    --accent-lip: #b45309;
+    --card-lip: #130e09;
+    --gold: #fde047;
+    --gold-ink: #2b1802;
+    --danger: #fb7185;
+    --danger-soft: rgba(251, 113, 133, 0.2);
+    --backdrop: rgba(16, 11, 6, 0.76);
+  }
+
+  html[data-theme="daylight"] {
+    color-scheme: light;
+    --bg-canvas: #f6f4ee;
+    --bg-surface: #ffffff;
+    --bg-card: #ffffff;
+    --bg-card-hover: #f0eee6;
+    --bg-stage: #fbf9f4;
+    --bg-input: #ffffff;
+    --ink-primary: #18202c;
+    --ink-secondary: #4a5768;
+    --border-subtle: rgba(24, 32, 44, 0.14);
+    --border-strong: rgba(13, 148, 136, 0.5);
+    --accent: #0d9488;
+    --accent-strong: #0f766e;
+    --accent-soft: rgba(13, 148, 136, 0.12);
+    --accent-ink: #ffffff;
+    --accent-lip: #115e59;
+    --card-lip: #d9d4c7;
+    --gold: #d97706;
+    --gold-ink: #ffffff;
+    --danger: #e11d48;
+    --danger-soft: rgba(225, 29, 72, 0.12);
+    --backdrop: rgba(24, 32, 44, 0.44);
+    --shadow-sm: 0 2px 8px rgba(24, 32, 44, 0.08);
+    --shadow-md: 0 10px 26px rgba(24, 32, 44, 0.1);
+    --shadow-lg: 0 22px 48px rgba(24, 32, 44, 0.16);
+    --mode-rain: #0284c7;
+    --mode-fill: #059669;
+    --mode-paint: #e11d48;
+    --mode-poem: #d97706;
+  }
+
+  @media (forced-colors: active) {
+    :root,
+    html[data-theme] {
+      --bg-canvas: Canvas;
+      --bg-surface: Canvas;
+      --bg-card: Canvas;
+      --bg-card-hover: Canvas;
+      --bg-stage: Canvas;
+      --bg-input: Field;
+      --ink-primary: CanvasText;
+      --ink-secondary: GrayText;
+      --border-subtle: ButtonBorder;
+      --border-strong: Highlight;
+      --accent: Highlight;
+      --accent-strong: Highlight;
+      --accent-ink: HighlightText;
+      --accent-lip: ButtonBorder;
+      --card-lip: ButtonBorder;
+      --danger: Mark;
+      --shadow-sm: none;
+      --shadow-md: none;
+      --shadow-lg: none;
+    }
+  }
+}

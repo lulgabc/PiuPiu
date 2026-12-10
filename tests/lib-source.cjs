@@ -28,4 +28,21 @@ function readModularGameSource() {
   return parts.join("\n\n");
 }
 
-module.exports = { readModularGameSource };
+const CSS_FILES = [
+  "css/tokens.css",
+  "css/app.css",
+  "css/modes.css",
+  "css/sheets.css",
+];
+
+function readAllCssSource() {
+  return CSS_FILES
+    .map((rel) => {
+      const abs = path.join(ROOT, rel);
+      return fs.existsSync(abs) ? `/* === ${rel} === */\n${fs.readFileSync(abs, "utf8")}` : "";
+    })
+    .filter(Boolean)
+    .join("\n\n");
+}
+
+module.exports = { readModularGameSource, readAllCssSource, CSS_FILES };

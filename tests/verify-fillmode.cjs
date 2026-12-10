@@ -5,8 +5,8 @@ const { translations } = require("../js/i18n.js");
 
 const root = path.join(__dirname, "..");
 const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
-const css = fs.readFileSync(path.join(root, "css/style.css"), "utf8");
-const { readModularGameSource } = require("./lib-source.cjs");
+const { readModularGameSource, readAllCssSource } = require("./lib-source.cjs");
+const css = readAllCssSource();
 const game = readModularGameSource();
 
 // ---------- mode picker ----------
@@ -48,9 +48,8 @@ assert.match(game, /const usedRows = rows\.slice\(0, maxRows\)/, "the wall shoul
 assert.match(game, /const FILL_HUES = \[/, "fill cards should use a curated candy hue set");
 assert.match(game, /Math\.floor\(Math\.random\(\) \* 10 - 5\)/, "each card should jitter its hue so neighbours differ");
 assert.match(game, /el\.style\.setProperty\("--fill-hue", String\(hue\)\)/, "every card should carry its own hue");
-assert.match(css, /html\[data-theme\] \.word\.fill-word \{[\s\S]{0,260}hsl\(var\(--fill-hue/, "fill cards should colour their border, background and ink from the hue");
-assert.match(css, /html\[data-theme="bubblegum"\] \.word\.fill-word/, "the dark theme needs its own fill-card palette");
-assert.match(css, /html\[data-theme="cream"\] \.word\.fill-word/, "the cream theme needs its own fill-card palette");
+assert.match(css, /\.word\.fill-word\s*\{[\s\S]{0,360}hsl\(var\(--fill-hue/, "fill cards should colour their border, background and ink from the hue");
+assert.match(css, /html\[data-theme="daylight"\] \.word\.fill-word/, "the daylight theme needs its own high-contrast fill-card palette");
 
 // ---------- click to hear ----------
 assert.match(game, /function speakFillWord\(card\)/, "clicking a word should have a dedicated hint action");
@@ -60,8 +59,8 @@ assert.match(game, /focusWord\(card, true\);[\s\S]{0,60}showHeard\?\.\(tr\("help
 assert.match(game, /speakHelp\(card\)/, "a tap should speak the word with the help voice");
 assert.match(game, /el\.setAttribute\("role", "button"\)/, "fill cards should be announced as buttons");
 assert.match(game, /el\.tabIndex = 0/, "fill cards should be reachable from the keyboard");
-assert.match(css, /\.word\.fill-word \{[\s\S]{0,220}pointer-events: auto/, "fill cards must accept pointer events");
-assert.match(css, /\.word\.fill-word:focus-visible/, "keyboard focus should be visible");
+assert.match(css, /\.word \{[^}]*pointer-events: auto/, "word and fill cards must accept pointer events");
+assert.match(css, /\.word:focus-visible|\.word\.focused/, "keyboard focus should be visible");
 
 // ---------- random block effects ----------
 const fxBlock = game.match(/const FILL_EFFECTS = \[([\s\S]*?)\];/);
@@ -105,9 +104,6 @@ assert.match(game, /fill\.bonus/, "the result panel should explain the speed bon
 // ---------- HUD and result copy ----------
 assert.match(game, /const fill = state\.mode === "fill"/, "HUD values should branch by mode");
 assert.match(game, /String\(state\.settled\.length\)[\s\S]{0,120}String\(state\.level\)/, "board modes should show remaining words instead of a level");
-assert.match(game, /const total = fill \? state\.fillTotal : state\.paintTotal/, "board progress should use the active mode total");
-assert.match(game, /setIcon\(els\.stepIcon1, poem \? "book" : paint \? "palette" : fill \? "grid" : "rain"\)/, "the first step icon should follow the mode");
-assert.match(game, /tr\(poem \? "poem\.overLine" : paint \? "hud\.hits" : fill \? "hud\.cleared" : "hud\.correct"\)/, "the correct stat should follow the mode");
 assert.match(game, /tr\(poem \? "hud\.lines" : fill \|\| paint \? "hud\.remaining" : "hud\.level"\)/, "the level label should follow the mode");
 assert.match(game, /tr\(paint \? "paint\.overTitle" : fill \? "fill\.overTitle" : "over\.title"\)/, "the result title should match the mode");
 assert.match(game, /fill \? "fill\.again" : "over\.cta"/, "the replay button should match the mode");
@@ -116,10 +112,10 @@ assert.match(game, /fill \? "fill\.again" : "over\.cta"/, "the replay button sho
 assert.match(css, /\.mode-switch \{/, "the mode picker needs styling");
 assert.match(css, /\.mode-option\.is-active \{/, "the selected mode should be obvious");
 assert.match(css, /\.word\.fill-word \{/, "wall cards need their own style");
-assert.match(css, /body\.mode-fill \.reward-progress,[\s\S]{0,120}body\.mode-fill \.speed-tool/, "fill mode should hide irrelevant rain controls");
-assert.match(css, /body\.mode-fill \.danger-line/, "fill mode should hide the danger line");
+assert.match(css, /body\.mode-fill \.speed-tool/, "fill mode should hide irrelevant rain controls");
+assert.match(css, /body:not\(\.mode-rain\) \.danger-line/, "fill mode should hide the danger line");
 assert.match(css, /\.fill-bonus \{/, "the speed bonus needs styling");
-assert.match(css, /@media \(max-width: 400px\) and \(max-height: 620px\)/, "very short phones should keep the start panel usable");
+assert.match(css, /@media \(max-height: 860px\)/, "short phones should keep the start panel usable");
 
 // ---------- translations and debug ----------
 for (const key of [

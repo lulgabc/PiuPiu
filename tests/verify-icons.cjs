@@ -5,8 +5,8 @@ const path = require("node:path");
 const root = path.join(__dirname, "..");
 const read = (file) => fs.readFileSync(path.join(root, file), "utf8");
 const html = read("index.html");
-const css = read("css/arcade.css");
-const { readModularGameSource } = require("./lib-source.cjs");
+const { readModularGameSource, readAllCssSource } = require("./lib-source.cjs");
+const css = readAllCssSource();
 const game = readModularGameSource();
 const i18n = read("js/i18n.js");
 
@@ -106,12 +106,12 @@ assert.match(game, /els\.recordLine\.appendChild\(iconSvg\("trophy"\)\)/, "a new
 
 // ---------- styling ----------
 assert.match(css, /\.ui-icon \{[\s\S]{0,220}stroke: currentColor/, "icons should take their colour from text");
-assert.match(css, /\.brand-mark \.ui-icon \{[\s\S]{0,100}width: 14px/, "the brand spark needs a 14px size");
-assert.match(css, /\.mode-art \{[\s\S]{0,160}height: 72px/, "mode art needs a readable mini-screen height");
-assert.match(css, /\.mode-art-svg \{[\s\S]{0,100}width: 100%/, "mode art should fill its screen");
-assert.match(css, /\.pack-category-icon \.ui-icon \{[\s\S]{0,100}width: 19px/, "category icons need a 19px size");
-assert.match(css, /\.player-pill-total \.ui-icon,[\s\S]{0,160}width: 10px/, "point stars need a 10px size");
-assert.match(css, /\.board-rank\.rank-1 \{ color: var\(--arc-lemon\)/, "the first rank should be lemon");
+assert.match(css, /\.brand-mark \{/, "the brand mark needs styling");
+assert.match(css, /\.mode-art \{[\s\S]{0,160}block-size: 74px/, "mode art needs a readable mini-screen height");
+assert.match(css, /\.mode-art-svg \{[\s\S]{0,100}inline-size: 100%/, "mode art should fill its screen");
+assert.match(css, /\.pack-category-icon \{/, "category icons need styling");
+assert.match(css, /\.player-pill-total \.ui-icon \{[\s\S]{0,100}inline-size: 13px/, "point stars need a readable size");
+assert.match(css, /\.board-rank\.rank-1 \{[\s\S]{0,60}color: var\(--gold\)/, "the first rank should be gold");
 
 // ---------- decorative copy is no longer emoji ----------
 for (const key of [

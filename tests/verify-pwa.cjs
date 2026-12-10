@@ -10,15 +10,16 @@ const index = read("index.html");
 const pwa = read("js/pwa.js");
 const sw = read("sw.js");
 const i18n = read("js/i18n.js");
-const css = read("css/style.css");
+const { readAllCssSource } = require("./lib-source.cjs");
+const css = readAllCssSource();
 
 // ---------- manifest ----------
 assert.equal(manifest.short_name, "PiuPiu", "the home-screen name should be short");
 assert.equal(manifest.start_url, "./", "start_url should stay relative to the repository path");
 assert.equal(manifest.scope, "./", "scope should cover the whole app");
 assert.equal(manifest.display, "standalone", "the app should open without browser chrome");
-assert.equal(manifest.theme_color, "#0a1024", "theme colour should match the arcade field");
-assert.equal(manifest.background_color, "#0a1024", "launch background should match the arcade field");
+assert.equal(manifest.theme_color, "#0d1526", "theme colour should match the default ocean slate field");
+assert.equal(manifest.background_color, "#0d1526", "launch background should match the default ocean slate field");
 assert.equal(manifest.lang, "zh-CN", "the default manifest language should be Chinese");
 assert.ok(Array.isArray(manifest.icons) && manifest.icons.length >= 3, "icon set is required");
 
@@ -46,15 +47,15 @@ assert.deepEqual(pngSize("icons/apple-touch-icon-180.png"), [180, 180], "Apple t
 assert.match(index, /rel="manifest" href="manifest.json"/, "the manifest should be linked");
 assert.match(index, /rel="apple-touch-icon" sizes="180x180" href="icons\/apple-touch-icon-180\.png"/, "iOS needs a touch icon");
 assert.match(index, /name="apple-mobile-web-app-capable" content="yes"/, "iOS standalone mode should be declared");
-assert.match(index, /name="theme-color" content="#0a1024"/, "the browser UI theme should be declared");
+assert.match(index, /name="theme-color" content="#0d1526"/, "the browser UI theme should be declared");
 assert.match(index, /id="installBtn"/, "the main screen needs an install shortcut");
 assert.match(index, /id="installSheet"/, "manual install instructions need a dialog");
 assert.match(index, /id="installClose"/, "the install dialog needs a close button");
 assert.match(index, /id="installDone"/, "the install dialog needs a done button");
 assert.match(index, /data-i18n="install\.short"/, "the install shortcut should be translated");
 assert.match(index, /js\/pwa\.js\?v=[\d.]+/, "the PWA controller should be loaded");
-assert.match(css, /@media \(max-height: 900px\)/, "short screens should compact the start panel");
-assert.match(css, /\.start-meta/, "the install shortcut and best score should share a row");
+assert.match(css, /@media \(max-height: 860px\)/, "short screens should compact the start panel");
+assert.match(css, /\.home-meta/, "the install shortcut and best score should share a row");
 
 // ---------- install controller ----------
 assert.match(index, /__PIUPIU_INSTALL_PROMPT__/, "the install event should be captured before the app scripts load");
@@ -73,7 +74,7 @@ assert.match(pwa, /scope: "\.\/"/, "the service worker should control the whole 
 assert.match(pwa, /updateViaCache: "none"/, "the service worker should not be HTTP-cached");
 assert.match(pwa, /piupiu:langchange/, "the install dialog should follow language changes");
 assert.match(pwa, /installSheet\.tagName === "DIALOG"/, "install sheet uses native <dialog> Escape & close handling");
-assert.match(pwa, /event\.target === installSheet/, "clicking the backdrop should close the install dialog");
+assert.match(pwa, /closedBy/, "install sheet should gate fallback light-dismiss when closedBy is unsupported");
 assert.match(pwa, /if \(standalone\) \{\s*hideInstallButton\(\)/, "standalone launches should hide the shortcut");
 assert.match(pwa, /install\.ios1/, "iOS steps should be rendered");
 assert.match(pwa, /__PIU_PWA__/, "debug install hooks should be available with ?debug=1");

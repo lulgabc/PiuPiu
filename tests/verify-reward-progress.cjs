@@ -5,9 +5,8 @@ const { translations } = require("../js/i18n.js");
 
 const root = path.join(__dirname, "..");
 const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
-const css = fs.readFileSync(path.join(root, "css/style.css"), "utf8");
-const arcade = fs.readFileSync(path.join(root, "css/arcade.css"), "utf8");
-const { readModularGameSource } = require("./lib-source.cjs");
+const { readModularGameSource, readAllCssSource } = require("./lib-source.cjs");
+const css = readAllCssSource();
 const game = readModularGameSource();
 
 // ---------- markup ----------
@@ -42,11 +41,11 @@ for (const marker of [
 }
 assert.match(css, /@media \(max-width: 520px\)[\s\S]*?reward-progress/, "missing mobile bar styles");
 assert.match(css, /prefers-reduced-motion[\s\S]*?reward-progress/, "missing reduced-motion bar styles");
-assert.match(arcade, /html\[data-theme\] \.reward-node \{[\s\S]{0,180}border: 0;[\s\S]{0,160}background: var\(--arc-/, "the arcade bar should use neon dots");
-assert.match(arcade, /html\[data-theme\] \.reward-node\.is-lit \{[\s\S]{0,120}background: var\(--arc-accent\)/, "lit dots should use the active arcade accent");
-assert.match(arcade, /html\[data-theme\] \.reward-progress-label,[\s\S]{0,140}display: none;/, "the arcade HUD should hide the bar label");
+assert.match(css, /\.reward-node \{[\s\S]{0,180}border-radius: 50%;[\s\S]{0,120}background-color: var\(--border-subtle\)/, "the reward bar should use clean circular dots");
+assert.match(css, /\.reward-node\.is-lit \{[\s\S]{0,120}background-color: var\(--accent\)/, "lit dots should use the active accent");
+assert.match(css, /\.reward-progress-label \{[\s\S]{0,60}display: none;/, "the HUD should hide the bar label");
 const header = html.slice(html.indexOf('<header class="topbar">'), html.indexOf("</header>"));
-assert.match(header, /id="rewardProgress"/, "the neon dot strip should live in the top HUD");
+assert.match(header, /id="rewardProgress"/, "the dot strip should live in the top HUD");
 
 // ---------- logic ----------
 for (const fn of ["setRewardProgress", "resetRewardProgress", "advanceRewardProgress"]) {

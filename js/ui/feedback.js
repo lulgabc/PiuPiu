@@ -96,7 +96,6 @@ export function updateHUD(force = false) {
   const poem = state.mode === "poem";
   const board = fill || paint;
   setText(els.score, formatNumber(state.score));
-  setText(els.correct, String(state.cleared));
   setText(els.combo, `×${state.combo}`);
   setText(
     els.level,
@@ -108,30 +107,15 @@ export function updateHUD(force = false) {
         ? String(state.settled.length)
         : String(state.level),
   );
-  setText(els.time, formatTime(state.elapsed));
 
   let progress = 0;
-  if (poem) {
-    progress =
-      state.poem && state.poem.total
-        ? Math.round((state.poem.read / state.poem.total) * 100)
-        : 0;
-  } else if (board) {
-    const total = fill ? state.fillTotal : state.paintTotal;
-    progress = total ? Math.min(100, Math.round((state.cleared / total) * 100)) : 0;
-  } else {
+  if (!board && !poem) {
     const fieldH = (els.field && els.field.clientHeight) || 1;
     let minY = fieldH;
     for (const s of state.settled) minY = Math.min(minY, s.y);
     progress = state.settled.length
       ? Math.min(100, Math.round(((fieldH - minY) / fieldH) * 100))
       : 0;
-  }
-  setText(els.pile, `${progress}%`);
-
-  if (els.pileFill && (force || state.lastHud.pilePct !== progress)) {
-    els.pileFill.style.height = `${progress}%`;
-    state.lastHud.pilePct = progress;
   }
 
   const hot = state.combo >= 2;
@@ -142,7 +126,6 @@ export function updateHUD(force = false) {
 
   const danger = !board && !poem && progress >= 68;
   if (force || state.lastHud.danger !== danger) {
-    if (els.pileStat) els.pileStat.classList.toggle("danger", danger);
     if (els.field) els.field.classList.toggle("danger", danger);
     state.lastHud.danger = danger;
   }

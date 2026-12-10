@@ -5,8 +5,8 @@ const { translations } = require("../js/i18n.js");
 
 const root = path.join(__dirname, "..");
 const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
-const css = fs.readFileSync(path.join(root, "css/style.css"), "utf8");
-const { readModularGameSource } = require("./lib-source.cjs");
+const { readModularGameSource, readAllCssSource } = require("./lib-source.cjs");
+const css = readAllCssSource();
 const game = readModularGameSource();
 const paint = game.slice(
   game.indexOf("function buildPaintBoard()"),
@@ -57,10 +57,10 @@ assert.match(paint, /el\.setAttribute\("role", "button"\)/, "paint cards should 
 assert.match(paint, /el\.tabIndex = 0/, "paint cards should be keyboard reachable");
 assert.match(paint, /--fill-hue/, "every paint card should carry its own hue");
 assert.match(css, /\.paint-layer \{[\s\S]{0,120}z-index: 2/, "paint stains should sit behind the words");
-assert.match(css, /\.word\.paint-word \{/, "paint cards need their own style hook");
-assert.match(css, /body\.mode-paint \.reward-progress,[\s\S]{0,120}body\.mode-paint \.speed-tool/, "paint mode should hide rain-only controls");
-assert.match(css, /body\.mode-paint \.pet-layer \{[\s\S]{0,80}z-index: 4/, "the hopping pet should sit above the paint words");
-assert.match(css, /body\.mode-paint \.pet-canvas \{[\s\S]{0,80}pointer-events: none/, "word taps should pass through the hopping pet");
+assert.match(css, /\.word\.fill-word \{/, "paint cards reuse the board card style");
+assert.match(css, /body\.mode-paint \.speed-tool/, "paint mode should hide rain-only controls");
+assert.match(css, /\.pet-layer \{[\s\S]{0,80}z-index: 5/, "the hopping pet should sit above the paint words");
+assert.match(css, /\.pet-canvas \{[\s\S]{0,100}pointer-events: none/, "word taps should pass through the hopping pet");
 
 // ---------- paintball hit ----------
 assert.match(explode, /const paint = state\.mode === "paint"/, "explosions should branch into the paintball path");
@@ -72,12 +72,8 @@ assert.match(game, /function createPaintSplat\(/, "a hit needs a paint splat rou
 assert.match(game, /ensurePaintCanvas|paintCanvas/, "paint splats should render on a single <canvas> layer (F06)");
 assert.match(game, /playPaintShot\(\)/, "the launch should have a paintball sound");
 assert.match(game, /playPaintSplat\(\)/, "the impact should have a splat sound");
-for (const name of ["paintballFly", "paintSplatIn", "paintLumpIn", "paintDripIn", "paintDropIn"]) {
-  assert.match(css, new RegExp(`@keyframes ${name}`), `missing paint animation: ${name}`);
-}
+assert.match(css, /@keyframes paintballArc/, "missing paintball flight animation");
 assert.match(css, /\.paintball \{/, "the paintball needs a visible projectile");
-assert.match(css, /\.paint-splat \{/, "the splat needs styling");
-assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{[\s\S]{0,240}\.paint-splat/, "reduced motion should calm the paint effects");
 
 // ---------- speech, help and typing ----------
 assert.match(game, /state\.mode === "rain"\s*\? state\.words\.slice\(\)\.sort/, "matching should search the paint board");
@@ -94,7 +90,7 @@ assert.match(game, /const par = Math\.max\(10, state\.paintTotal \* 2\.6\)/, "sp
 assert.match(game, /state\.paintBonus = Math\.max\(0, Math\.round\(\(par - state\.elapsed\) \* 8\)\)/, "faster paint rounds should earn a larger bonus");
 assert.match(game, /state\.score \+= state\.paintBonus/, "the paint bonus belongs in the final score");
 assert.match(explode, /paint && state\.settled\.length === 0[\s\S]{0,160}completePaintRound/, "the paint round should finish when every word is splatted");
-assert.match(game, /const board = fill \|\| paint/, "HUD progress should treat both board modes alike");
+assert.match(game, /const paint = state\.mode === "paint"/, "HUD values should treat paint mode cleanly");
 assert.match(game, /paint \? "paint\.overEyebrow"/, "the result eyebrow should match paint mode");
 assert.match(game, /paint \? "paint\.again"/, "the replay button should match paint mode");
 

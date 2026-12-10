@@ -150,25 +150,27 @@
   if (installClose) installClose.addEventListener("click", () => closeHelp());
   if (installDone) installDone.addEventListener("click", () => closeHelp());
   if (installSheet) {
-    installSheet.addEventListener("click", (event) => {
-      if (event.target === installSheet) {
-        closeHelp();
-        return;
-      }
-      const card = installSheet.firstElementChild;
-      if (card && typeof card.getBoundingClientRect === "function") {
-        const rect = card.getBoundingClientRect();
-        if (
-          (event.clientX !== 0 || event.clientY !== 0) &&
-          (event.clientX < rect.left ||
-            event.clientX > rect.right ||
-            event.clientY < rect.top ||
-            event.clientY > rect.bottom)
-        ) {
-          closeHelp();
-        }
-      }
-    });
+    if (typeof HTMLDialogElement !== "undefined" && !("closedBy" in HTMLDialogElement.prototype)) {
+      const outside = (event) => {
+        const rect = installSheet.getBoundingClientRect();
+        return (
+          event.clientX < rect.left ||
+          event.clientX > rect.right ||
+          event.clientY < rect.top ||
+          event.clientY > rect.bottom
+        );
+      };
+      let pressedOutside = false;
+      installSheet.addEventListener("pointerdown", (event) => {
+        if (!isSheetOpen()) return;
+        pressedOutside = outside(event);
+      });
+      installSheet.addEventListener("pointerup", (event) => {
+        if (!isSheetOpen()) return;
+        if (pressedOutside && outside(event)) closeHelp();
+        pressedOutside = false;
+      });
+    }
     installSheet.addEventListener("close", () => {
       const skip = Boolean(installSheet._skipRestoreFocus);
       installSheet._skipRestoreFocus = false;
@@ -212,8 +214,6 @@
     toast.dataset.pwaUpdate = "true";
     toast.setAttribute("role", "status");
     toast.setAttribute("aria-live", "polite");
-    toast.style.cssText =
-      "position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:900;display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:14px;background:#162040;color:#fff;border:1px solid rgba(110,214,255,0.45);box-shadow:0 10px 28px rgba(0,0,0,0.45);font:600 14px/1.3 system-ui,sans-serif;";
 
     const text = document.createElement("span");
     text.className = "pwa-update-text";
@@ -223,8 +223,6 @@
     reloadBtn.type = "button";
     reloadBtn.className = "pwa-update-reload";
     reloadBtn.textContent = "Reload";
-    reloadBtn.style.cssText =
-      "border:0;border-radius:10px;padding:6px 12px;background:#5cf2d6;color:#0a1024;font:700 13px/1 system-ui,sans-serif;cursor:pointer;";
     reloadBtn.addEventListener("click", () => location.reload());
 
     const dismissBtn = document.createElement("button");
@@ -232,11 +230,8 @@
     dismissBtn.className = "pwa-update-dismiss";
     dismissBtn.setAttribute("aria-label", "Dismiss");
     dismissBtn.textContent = "×";
-    dismissBtn.style.cssText =
-      "border:0;background:transparent;color:#cbd5f5;font:700 18px/1 system-ui,sans-serif;cursor:pointer;padding:2px 6px;";
     dismissBtn.addEventListener("click", () => {
       toast.classList.add("is-hidden");
-      toast.style.display = "none";
     });
 
     toast.append(text, reloadBtn, dismissBtn);
@@ -249,7 +244,6 @@
     const toast = ensureUpdateToast();
     if (!toast) return;
     toast.classList.remove("is-hidden", "hidden");
-    toast.style.display = "flex";
   }
 
   if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {

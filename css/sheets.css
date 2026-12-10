@@ -1,0 +1,1054 @@
+@layer sheets {
+  /* --- Native <dialog> Top-Layer Shell & Motion --- */
+  dialog.native-dialog {
+    position: fixed;
+    inset: 0;
+    inline-size: min(560px, calc(100vw - 24px));
+    max-inline-size: calc(100vw - 24px);
+    max-block-size: calc(100dvh - 24px);
+    margin: auto;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--ink-primary);
+    overflow: visible;
+    opacity: 0;
+    transition-property: opacity, transform, display, overlay;
+    transition-duration: 0.22s;
+    transition-timing-function: var(--ease-out);
+    transition-behavior: allow-discrete;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    dialog.native-dialog {
+      transform: translateY(10px) scale(0.97);
+    }
+  }
+
+  dialog.native-dialog:modal {
+    overscroll-behavior: contain;
+  }
+
+  dialog.native-dialog::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
+    background-color: transparent;
+    transition-property: background-color, display, overlay;
+    transition-duration: 0.22s;
+    transition-timing-function: var(--ease-out);
+    transition-behavior: allow-discrete;
+  }
+
+  dialog.native-dialog[open] {
+    display: grid;
+    place-items: center;
+  }
+
+  dialog.native-dialog[open]:where(:not([data-closing])) {
+    opacity: 1;
+
+    @starting-style {
+      opacity: 0;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      transform: translateY(0) scale(1);
+
+      @starting-style {
+        transform: translateY(10px) scale(0.97);
+      }
+    }
+
+    &::backdrop {
+      background-color: var(--backdrop);
+
+      @starting-style {
+        background-color: transparent;
+      }
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    dialog.native-dialog,
+    dialog.native-dialog::backdrop {
+      transition-duration: 0.1s;
+    }
+  }
+
+  /* --- Shared Sheet Card Surface --- */
+  .sheet-card {
+    inline-size: 100%;
+    max-block-size: calc(100dvh - 24px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    padding: var(--space-5);
+    border-radius: var(--radius-xl);
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    box-shadow: var(--shadow-lg);
+    text-align: start;
+  }
+
+  .sheet-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+
+  .sheet-head h2 {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: var(--text-heading);
+    color: var(--ink-primary);
+  }
+
+  .close-btn {
+    display: inline-grid;
+    place-items: center;
+    min-block-size: 44px;
+    min-inline-size: 44px;
+    border-radius: 50%;
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    color: var(--ink-secondary);
+    flex-shrink: 0;
+    transition:
+      background-color 150ms var(--ease-out),
+      color 150ms var(--ease-out);
+  }
+
+  .close-btn:hover {
+    background-color: var(--bg-card-hover);
+    color: var(--ink-primary);
+  }
+
+  .sheet-subtitle {
+    font-size: var(--text-sm);
+    color: var(--ink-secondary);
+  }
+
+  .sheet-input,
+  .pack-select {
+    inline-size: 100%;
+    min-block-size: 46px;
+    padding: 0.55rem 0.9rem;
+    border-radius: var(--radius-md);
+    background-color: var(--bg-input);
+    border: 1.5px solid var(--border-subtle);
+    color: var(--ink-primary);
+    font-size: 1rem;
+  }
+
+  .sheet-input:focus,
+  .pack-select:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+
+  .sheet-footer-btn {
+    inline-size: 100%;
+  }
+
+  /* --- Preview Strip (Pack & Poetry) --- */
+  .pack-preview,
+  .poetry-preview {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.85rem 1rem;
+    border-radius: var(--radius-lg);
+    background-color: var(--accent-soft);
+    border: 1px solid var(--border-strong);
+  }
+
+  .pack-preview-icon,
+  .poetry-preview-icon {
+    display: grid;
+    place-items: center;
+    inline-size: 42px;
+    block-size: 42px;
+    border-radius: 13px;
+    background-color: var(--accent);
+    color: var(--accent-ink);
+    flex-shrink: 0;
+  }
+
+  .pack-preview-text,
+  .poetry-preview-text {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+  }
+
+  .pack-preview-text strong,
+  .poetry-preview-text strong {
+    font-family: var(--font-display);
+    font-size: var(--text-body);
+    color: var(--ink-primary);
+  }
+
+  .pack-preview-text span,
+  .poetry-preview-text span {
+    font-size: var(--text-sm);
+    color: var(--ink-secondary);
+  }
+
+  .pack-count,
+  .poetry-count {
+    font-size: var(--text-sm);
+    font-weight: 800;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+    flex-shrink: 0;
+  }
+
+  .pack-word-preview {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+
+  .pack-word-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.25rem 0.65rem;
+    border-radius: var(--radius-pill);
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    font-size: var(--text-sm);
+    color: var(--ink-secondary);
+  }
+
+  /* --- Tabs (Pack & Poetry) --- */
+  .pack-tabs,
+  .poetry-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .pack-tab,
+  .poetry-tab {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-block-size: 44px;
+    padding: 0.45rem 0.95rem;
+    border-radius: var(--radius-pill);
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    font-size: var(--text-sm);
+    font-weight: 700;
+    color: var(--ink-secondary);
+    transition:
+      background-color 150ms var(--ease-out),
+      border-color 150ms var(--ease-out),
+      color 150ms var(--ease-out);
+  }
+
+  .pack-tab.is-active,
+  .poetry-tab.is-active {
+    background-color: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+  }
+
+  /* --- Pack Category Grid & Controls --- */
+  .pack-category-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.55rem;
+    max-block-size: 260px;
+    overflow-y: auto;
+    scrollbar-gutter: stable;
+    scrollbar-width: thin;
+    padding: 2px 6px 2px 2px;
+  }
+
+  @media (max-width: 360px) {
+    .pack-category-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .pack-category {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-block-size: 54px;
+    padding: 0.55rem 0.75rem;
+    border-radius: var(--radius-md);
+    background-color: var(--bg-card);
+    border: 1.5px solid var(--border-subtle);
+    text-align: start;
+    transition:
+      border-color 150ms var(--ease-out),
+      background-color 150ms var(--ease-out);
+  }
+
+  .pack-category:hover {
+    background-color: var(--bg-card-hover);
+  }
+
+  .pack-category.is-active {
+    border-color: var(--accent);
+    background-color: var(--accent-soft);
+  }
+
+  .pack-category-icon {
+    display: grid;
+    place-items: center;
+    inline-size: 32px;
+    block-size: 32px;
+    border-radius: 10px;
+    background-color: var(--bg-surface);
+    color: var(--accent);
+    flex-shrink: 0;
+  }
+
+  .pack-category-copy {
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+  }
+
+  .pack-category-copy b {
+    font-size: var(--text-sm);
+    font-weight: 700;
+    color: var(--ink-primary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .pack-category-copy small {
+    font-size: 0.78rem;
+    color: var(--ink-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .pack-group-empty,
+  .poetry-empty,
+  .custom-pack-empty,
+  .board-empty {
+    text-align: center;
+    padding: var(--space-4);
+    font-size: var(--text-sm);
+    color: var(--ink-secondary);
+  }
+
+  .pack-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+
+  .diff-group {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.45rem;
+  }
+
+  .diff-btn {
+    min-block-size: 44px;
+    padding: 0.4rem 0.5rem;
+    border-radius: var(--radius-md);
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    font-size: var(--text-sm);
+    font-weight: 700;
+    color: var(--ink-secondary);
+  }
+
+  .diff-btn.is-active {
+    background-color: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+  }
+
+  .diff-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  /* --- Custom Packs --- */
+  .custom-pack-section {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    padding-block: 0.5rem;
+    border-block: 1px solid var(--border-subtle);
+  }
+
+  .custom-pack-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .custom-pack-head h3 {
+    font-size: var(--text-body);
+  }
+
+  .custom-pack-quota,
+  .custom-pack-hint,
+  .custom-pack-file-info,
+  .custom-pack-field-label {
+    font-size: var(--text-sm);
+    color: var(--ink-secondary);
+  }
+
+  .custom-pack-file-input,
+  .poetry-file {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .custom-pack-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+  }
+
+  .custom-pack-choose,
+  .custom-pack-create {
+    flex: 1 1 140px;
+    min-block-size: 44px;
+    padding: 0.55rem 1rem;
+    border-radius: var(--radius-md);
+    font-weight: 700;
+    font-size: var(--text-sm);
+  }
+
+  .custom-pack-choose {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    color: var(--ink-primary);
+  }
+
+  .custom-pack-create {
+    background-color: var(--accent);
+    color: var(--accent-ink);
+  }
+
+  .custom-pack-create:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .custom-pack-status,
+  .poetry-status {
+    font-size: var(--text-sm);
+    color: var(--ink-secondary);
+  }
+
+  .custom-pack-status.is-error,
+  .poetry-status.is-error,
+  .player-error {
+    font-size: var(--text-sm);
+    font-weight: 700;
+    color: var(--danger);
+  }
+
+  .custom-pack-status.is-ok,
+  .poetry-status.is-ok {
+    color: var(--accent);
+  }
+
+  .custom-pack-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+
+  .custom-pack-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .custom-pack-pick {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-block-size: 46px;
+    padding: 0.5rem 0.85rem;
+    border-radius: var(--radius-md);
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    text-align: start;
+  }
+
+  .custom-pack-pick[aria-pressed="true"] {
+    border-color: var(--accent);
+    background-color: var(--accent-soft);
+  }
+
+  .custom-pack-item-text {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: var(--text-sm);
+  }
+
+  .custom-pack-current {
+    font-style: normal;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .custom-pack-delete,
+  .player-option-edit,
+  .player-option-delete {
+    display: inline-grid;
+    place-items: center;
+    min-block-size: 44px;
+    min-inline-size: 44px;
+    padding-inline: 0.5rem;
+    border-radius: var(--radius-md);
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    color: var(--ink-secondary);
+    flex-shrink: 0;
+  }
+
+  .custom-pack-delete.is-armed,
+  .player-option-delete.is-armed {
+    background-color: var(--danger);
+    border-color: var(--danger);
+    color: #ffffff;
+    font-size: 0.8rem;
+    font-weight: 800;
+  }
+
+  /* --- Poetry Library Sheet --- */
+  .poetry-tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+  }
+
+  .poetry-tools .sheet-input {
+    flex: 1 1 200px;
+  }
+
+  .poetry-shuffle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    min-block-size: 46px;
+    padding: 0.5rem 0.95rem;
+    border-radius: var(--radius-md);
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    font-size: var(--text-sm);
+    font-weight: 700;
+    color: var(--ink-primary);
+  }
+
+  .poetry-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    max-block-size: 260px;
+    overflow-y: auto;
+    scrollbar-gutter: stable;
+    scrollbar-width: thin;
+    padding: 2px 6px 2px 2px;
+  }
+
+  .poetry-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    inline-size: 100%;
+    min-block-size: 54px;
+    padding: 0.55rem 0.85rem;
+    border-radius: var(--radius-md);
+    background-color: var(--bg-card);
+    border: 1.5px solid var(--border-subtle);
+    text-align: start;
+  }
+
+  .poetry-item.is-active {
+    border-color: var(--accent);
+    background-color: var(--accent-soft);
+  }
+
+  .poetry-item-copy {
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+  }
+
+  .poetry-item-title {
+    font-weight: 700;
+    font-size: var(--text-sm);
+    color: var(--ink-primary);
+  }
+
+  .poetry-item-author {
+    font-size: 0.8rem;
+    color: var(--ink-secondary);
+  }
+
+  .poetry-item-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.15rem;
+    font-size: 0.78rem;
+    color: var(--ink-secondary);
+    flex-shrink: 0;
+  }
+
+  .poetry-item-done {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .poetry-item-done .ui-icon {
+    inline-size: 14px;
+    block-size: 14px;
+  }
+
+  .poetry-note {
+    font-size: var(--text-sm);
+    color: var(--ink-secondary);
+  }
+
+  /* --- Player & Leaderboard Sheets --- */
+  .player-list,
+  .board-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    max-block-size: 230px;
+    overflow-y: auto;
+  }
+
+  .player-option,
+  .board-row {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.45rem 0.65rem;
+    border-radius: var(--radius-md);
+    background-color: var(--bg-card);
+    border: 1.5px solid var(--border-subtle);
+  }
+
+  .player-option.is-current,
+  .board-row.is-current {
+    border-color: var(--accent);
+    background-color: var(--accent-soft);
+  }
+
+  .player-option-main {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-block-size: 44px;
+    text-align: start;
+  }
+
+  .player-option-avatar,
+  .board-row-avatar {
+    font-size: 1.4rem;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+
+  .player-option-text,
+  .board-row-text {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .player-option-name,
+  .board-row-name {
+    font-weight: 700;
+    font-size: var(--text-sm);
+    color: var(--ink-primary);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .player-option-meta,
+  .board-row-meta {
+    font-size: 0.78rem;
+    color: var(--ink-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .player-option-total,
+  .board-row-total {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-weight: 800;
+    font-size: var(--text-sm);
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+    flex-shrink: 0;
+  }
+
+  .player-option-current,
+  .board-me {
+    font-size: 0.75rem;
+    font-weight: 800;
+    color: var(--accent);
+  }
+
+  .player-row-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    flex-shrink: 0;
+  }
+
+  .board-rank {
+    display: inline-grid;
+    place-items: center;
+    inline-size: 28px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-secondary);
+    flex-shrink: 0;
+  }
+
+  .board-rank.rank-1 {
+    color: var(--gold);
+  }
+  .board-rank.rank-2 {
+    color: var(--ink-primary);
+  }
+  .board-rank.rank-3 {
+    color: var(--mode-paint);
+  }
+
+  .player-form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+    padding-block-start: 0.75rem;
+    border-block-start: 1px solid var(--border-subtle);
+  }
+
+  .player-form h3 {
+    font-size: var(--text-body);
+  }
+
+  .avatar-edit-note {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: var(--text-sm);
+    color: var(--accent);
+  }
+
+  .avatar-edit-note button {
+    min-block-size: 44px;
+    padding-inline: 0.75rem;
+    font-weight: 700;
+  }
+
+  .avatar-picker {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(46px, 1fr));
+    gap: 0.45rem;
+  }
+
+  .avatar-choice {
+    display: grid;
+    place-items: center;
+    min-block-size: 46px;
+    min-inline-size: 46px;
+    border-radius: var(--radius-md);
+    background-color: var(--bg-card);
+    border: 1.5px solid var(--border-subtle);
+    font-size: 1.35rem;
+  }
+
+  .avatar-choice.is-selected {
+    border-color: var(--accent);
+    background-color: var(--accent-soft);
+  }
+
+  .player-create-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .player-create-row .sheet-input {
+    flex: 1 1 170px;
+  }
+
+  .player-create {
+    min-block-size: 46px;
+    padding-inline: 1.25rem;
+  }
+
+  /* --- Pet Collection Sheet --- */
+  .pet-sheet-count {
+    font-size: var(--text-sm);
+    font-weight: 800;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .pet-detail-preview {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius-lg);
+    background-color: var(--accent-soft);
+    border: 1px solid var(--border-strong);
+  }
+
+  .pet-detail-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+
+  .pet-detail-copy span {
+    font-size: var(--text-sm);
+    color: var(--ink-secondary);
+  }
+
+  .pet-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(86px, 1fr));
+    gap: 0.55rem;
+    max-block-size: 320px;
+    overflow-y: auto;
+    padding: 2px;
+  }
+
+  .pet-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3rem;
+    min-block-size: 86px;
+    padding: 0.45rem;
+    border-radius: var(--radius-md);
+    background-color: var(--bg-card);
+    border: 1.5px solid var(--border-subtle);
+    text-align: center;
+  }
+
+  .pet-card.is-active,
+  .pet-card.is-previewing {
+    border-color: var(--accent);
+    background-color: var(--accent-soft);
+  }
+
+  .pet-card.is-locked .pet-card-img {
+    filter: brightness(0.18) saturate(0);
+    opacity: 0.5;
+  }
+
+  .pet-card-name {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--ink-primary);
+  }
+
+  /* --- Parent Settings Sheet --- */
+  .setup-section {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    padding-block-end: 0.9rem;
+    border-block-end: 1px solid var(--border-subtle);
+  }
+
+  .setup-section h3 {
+    font-size: var(--text-body);
+    color: var(--ink-primary);
+  }
+
+  .theme-group {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.55rem;
+  }
+
+  .theme-choice {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-block-size: 48px;
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--radius-md);
+    background-color: var(--bg-card);
+    border: 1.5px solid var(--border-subtle);
+    font-size: var(--text-sm);
+    font-weight: 700;
+    color: var(--ink-primary);
+  }
+
+  .theme-choice.is-active {
+    border-color: var(--accent);
+    background-color: var(--accent-soft);
+  }
+
+  .theme-swatch {
+    inline-size: 22px;
+    block-size: 22px;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.35);
+    flex-shrink: 0;
+  }
+
+  .theme-swatch-candy {
+    background: linear-gradient(135deg, #0d1526 50%, #2dd4bf 50%);
+  }
+  .theme-swatch-bubblegum {
+    background: linear-gradient(135deg, #1a0f28 50%, #fb7185 50%);
+  }
+  .theme-swatch-cream {
+    background: linear-gradient(135deg, #1b150f 50%, #f59e0b 50%);
+  }
+  .theme-swatch-daylight {
+    background: linear-gradient(135deg, #f6f4ee 50%, #0d9488 50%);
+    border-color: rgba(24, 32, 44, 0.25);
+  }
+
+  .setup-voice-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .setup-voice-row .pack-select {
+    flex: 1 1 200px;
+  }
+
+  .voice-preview {
+    min-block-size: 46px;
+    padding-inline: 1rem;
+    border-radius: var(--radius-md);
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    font-size: var(--text-sm);
+    font-weight: 700;
+  }
+
+  .setup-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.45rem;
+    font-size: var(--text-sm);
+    color: var(--ink-secondary);
+  }
+
+  .setup-advanced {
+    border-block-end: 0;
+    padding-block-end: 0;
+  }
+
+  .setup-advanced-summary {
+    display: flex;
+    align-items: center;
+    min-block-size: 44px;
+    font-weight: 700;
+    font-size: var(--text-sm);
+    color: var(--ink-secondary);
+    cursor: pointer;
+  }
+
+  .setup-advanced-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    padding-block-start: 0.5rem;
+  }
+
+  .poetry-import,
+  .backup-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .poetry-import-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-block-size: 44px;
+    padding: 0.45rem 0.9rem;
+    border-radius: var(--radius-md);
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    font-size: var(--text-sm);
+    font-weight: 700;
+  }
+
+  /* --- Install Sheet --- */
+  .install-badge {
+    display: inline-grid;
+    place-items: center;
+    inline-size: 36px;
+    block-size: 36px;
+    border-radius: 11px;
+    background-color: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .install-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+
+  .install-lead {
+    font-size: var(--text-body);
+    color: var(--ink-primary);
+  }
+
+  .install-steps {
+    list-style: decimal;
+    padding-inline-start: 1.35rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    font-size: var(--text-sm);
+    color: var(--ink-secondary);
+  }
+
+  .install-note {
+    font-size: var(--text-sm);
+    color: var(--ink-secondary);
+  }
+}

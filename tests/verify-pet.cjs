@@ -4,8 +4,8 @@ const path = require("node:path");
 
 const root = path.join(__dirname, "..");
 const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
-const css = fs.readFileSync(path.join(root, "css/style.css"), "utf8");
-const { readModularGameSource } = require("./lib-source.cjs");
+const { readModularGameSource, readAllCssSource } = require("./lib-source.cjs");
+const css = readAllCssSource();
 const game = readModularGameSource();
 const sw = fs.readFileSync(path.join(root, "sw.js"), "utf8");
 const pets = require(path.join(root, "js/pets.js"));

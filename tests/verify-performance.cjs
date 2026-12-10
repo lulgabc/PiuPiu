@@ -4,9 +4,9 @@ const path = require("node:path");
 
 const root = path.join(__dirname, "..");
 const ambient = fs.readFileSync(path.join(root, "js/pixi-ambient.js"), "utf8");
-const { readModularGameSource } = require("./lib-source.cjs");
+const { readModularGameSource, readAllCssSource } = require("./lib-source.cjs");
 const game = readModularGameSource();
-const css = fs.readFileSync(path.join(root, "css/style.css"), "utf8");
+const css = readAllCssSource();
 const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
 
 // ---------- adaptive ambient quality ----------
@@ -51,19 +51,10 @@ assert.match(game, /state\.raf = requestAnimationFrame\(frame\);\s*\n\s*return;/
 // ---------- touch-specific CSS budget ----------
 assert.match(html, /navigator\.maxTouchPoints > 1/, "touch devices should be classified early");
 assert.match(html, /classList\.add\("is-touch"\)/, "the touch class should be applied before first paint");
-assert.match(css, /html\.is-touch body::before \{\s*filter: none;/);
-assert.match(css, /html\.is-touch \.stat \{[\s\S]*?backdrop-filter: none;/);
-assert.match(css, /html\.is-touch \.word \{[\s\S]*?backdrop-filter: none;/);
-assert.match(css, /html\.is-touch \.word:not\(\.settled\):not\(\.miss\)/);
-assert.match(css, /rgba\(9, 13, 26, 0\.58\)/);
-assert.match(css, /html\.is-touch \.overlay \{[\s\S]*?backdrop-filter: none;/);
-assert.match(css, /html\.is-touch \.field-stars \{\s*animation: none;/);
-assert.match(css, /html\.is-touch \.word\.focused,/);
-assert.match(css, /html\.is-touch \.word-layer\.has-focus/);
-assert.match(css, /html\.is-touch \.brand-mark,[\s\S]*?animation: none;/);
-assert.match(css, /@keyframes starsDrift \{[\s\S]*?translate3d\(420px, 420px, 0\)/);
-assert.doesNotMatch(css, /@keyframes starsDrift \{[\s\S]*?background-position: 420px/, "stars should animate with a composited transform");
-assert.match(css, /@keyframes wordIn \{\s*from \{ opacity: 0; \}/, "word entry should avoid a blur filter");
+assert.match(css, /html\.is-touch \.overlay \{\s*backdrop-filter: none;/);
+assert.match(css, /html\.is-touch \.brand-mark \{\s*animation: none;/);
+assert.match(css, /html\.is-touch \.word:not\(\.settled\):not\(\.miss\) \{\s*backdrop-filter: none;/);
+assert.match(css, /@keyframes wordIn \{\s*from \{\s*opacity: 0;/, "word entry should avoid a blur filter");
 
 console.log("✓ touch devices use a lower-resolution, 30fps, fewer-particle ambient scene");
 console.log("✓ the ambient renderer pauses on menus/pause/end and resumes on play");
